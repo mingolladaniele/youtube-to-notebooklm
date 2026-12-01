@@ -2,10 +2,11 @@
 
 ![YouTube to NotebookLM](assets/hero.png)
 
-A Chrome extension that does two things:
+A Chrome extension that does three things:
 
 1. One click sends a YouTube video to NotebookLM.
 2. Frees up notebook space fast.
+3. Optionally runs a prompt of your choice right after import (summary, study, takeaways...).
 
 ## Install
 
