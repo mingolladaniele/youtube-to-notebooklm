@@ -8,12 +8,14 @@
   section { padding: 12px 14px; border-top: 1px solid var(--line); }
   section:first-of-type { border-top: 0; }
   h2 { display: flex; margin: 0 0 6px; font-size: 13px; font-weight: 500; }
-  ul { margin: 0; padding: 0; list-style: none; max-height: 200px; overflow-y: auto; }
+  ul { margin: 0; padding: 0; list-style: none; max-height: 200px; overflow-y: auto; scrollbar-width: thin; }
   li > * { display: flex; gap: 8px; align-items: center; box-sizing: border-box; width: 100%; padding: 6px 4px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   li > *:hover { background: var(--hover); }
   li > :disabled { cursor: default; opacity: .5; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  .name .meta { display: block; font-size: 12px; }
+  .all { display: flex; gap: 8px; padding: 4px; color: var(--muted); cursor: pointer; }
   #delete { margin-top: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 16px; background: none; color: var(--danger); font: inherit; cursor: pointer; }
   #delete:disabled { color: var(--muted); cursor: default; }
   #status { padding: 8px 14px; color: var(--muted); }
@@ -26,6 +28,7 @@
 </section>
 <section id="free" hidden>
   <h2>Free up space<span class="meta" id="count"></span></h2>
+  <label class="all"><input type="checkbox" id="all">Select all</label>
   <ul></ul>
   <button id="delete" disabled>Delete selected</button>
 </section>
