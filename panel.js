@@ -20,6 +20,7 @@ async function videoUrl() {
   return v && `https://www.youtube.com/watch?v=${v}`;
 }
 
+let video;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function renderAdd(notebooks, recent, url) {
@@ -41,7 +42,6 @@ function renderAdd(notebooks, recent, url) {
     };
     return el('li', {}, button);
   }));
-  $('#add').hidden = false;
 }
 
 function renderFree(notebooks) {
@@ -94,18 +94,23 @@ function renderFree(notebooks) {
     }
   };
   update();
-  $('#free').hidden = false;
 }
 
 async function load() {
   try {
-    const [{ notebooks, recent }, url] = await Promise.all([call({ type: 'list' }), videoUrl()]);
+    const { notebooks, recent } = await call({ type: 'list' });
     status('');
-    if (url) renderAdd(notebooks, recent, url);
+    if (video) renderAdd(notebooks, recent, video);
     renderFree(notebooks);
   } catch (e) {
     status(e.message);
   }
+}
+
+function show(tab) {
+  if (tab === 'add' && !video) tab = 'free';
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('section').forEach((s) => (s.hidden = s.id !== tab));
 }
 
 const SEED = [
@@ -115,7 +120,10 @@ const SEED = [
   { name: 'Takeaways', text: 'List the practical takeaways from this video as concrete actions I can apply.' },
 ];
 let prompts = [];
-const save = () => chrome.storage.local.set({ prompts });
+const save = () => {
+  $('#active').textContent = `After import: ${prompts.find((p) => p.on)?.name || 'Off'}`;
+  chrome.storage.local.set({ prompts });
+};
 
 function renderPrompts(open) {
   const pick = (p) => () => {
@@ -147,6 +155,18 @@ $('#new').onclick = () => {
 };
 chrome.storage.local.get('prompts').then((data) => {
   prompts = data.prompts ?? SEED;
+  save();
   renderPrompts();
 });
-load();
+document.querySelector('nav').onclick = ({ target: { dataset: { tab } } }) => {
+  if (!tab) return;
+  chrome.storage.local.set({ tab });
+  show(tab);
+};
+$('#active').onclick = () => show('prompt');
+Promise.all([videoUrl(), chrome.storage.local.get('tab')]).then(([url, { tab = 'add' }]) => {
+  video = url;
+  $('[data-tab=add]').hidden = !url;
+  show(tab);
+  load();
+});

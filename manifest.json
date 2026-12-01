@@ -9,6 +9,6 @@
   "action": { "default_title": "NotebookLM", "default_popup": "panel.html" },
   "content_scripts": [
     { "matches": ["https://www.youtube.com/*"], "js": ["content.js"] },
-    { "matches": ["https://notebook.google.com/notebook/*"], "js": ["notebook.js"] }
+    { "matches": ["https://notebook.google.com/notebook/*", "https://notebooklm.google.com/notebook/*"], "js": ["notebook.js"] }
   ]
 }
