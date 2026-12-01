@@ -1,6 +1,6 @@
 # YouTube to NotebookLM
 
-![YouTube to NotebookLM](assets/hero.png)
+![YouTube to NotebookLM](assets/hero-3-steps.png)
 
 A Chrome extension that does three things:
 
