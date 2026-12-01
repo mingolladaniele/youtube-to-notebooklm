@@ -18,7 +18,7 @@ Sign in to [notebook.google.com](https://notebook.google.com) in the same Chrome
 ## Use
 
 - Click the notebook button next to Share under a YouTube video: a new notebook is created with the video as its source and opens in a new tab. If a notebook already has that video, it opens that one instead.
-- A new notebook then gets a prompt sent in its chat automatically. Pick it in the panel under After import, ask: Summary (default), Study, Worth watching?, Takeaways, Custom, or Off.
+- After import, ask: pick a prompt in the panel and every new notebook sends it in its chat automatically. Add, rename, edit or delete prompts there; Off (default) sends nothing.
 - Right-click the button, or click the toolbar icon, to open the panel:
   - Add to existing notebook: one click adds the video to a notebook. Recently used notebooks come first.
   - Free up space: notebooks sorted oldest first. Tick them (Select all, or Shift-click for a range) and delete them with one confirmation.

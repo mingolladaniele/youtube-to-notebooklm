@@ -108,14 +108,45 @@ async function load() {
   }
 }
 
-chrome.storage.local.get(['after', 'custom']).then(({ after = 'Summary', custom = '' }) => {
-  $('#prompt').value = after;
-  $('#custom').value = custom;
-  $('#custom').hidden = after !== 'Custom';
-});
-$('#prompt').onchange = () => {
-  chrome.storage.local.set({ after: $('#prompt').value });
-  $('#custom').hidden = $('#prompt').value !== 'Custom';
+const SEED = [
+  { name: 'Summary', text: 'Summarize this video: the main idea in one sentence, then the 5 most important points.' },
+  { name: 'Study', text: 'Teach me the content of this video. Explain the core concepts simply, with one concrete example each, then ask me 3 questions to check my understanding, one at a time.' },
+  { name: 'Worth watching?', text: 'Is this video worth watching in full? Tell me what it covers, what is new versus common knowledge, and which parts are worth watching.' },
+  { name: 'Takeaways', text: 'List the practical takeaways from this video as concrete actions I can apply.' },
+];
+let prompts = [];
+const save = () => chrome.storage.local.set({ prompts });
+
+function renderPrompts(open) {
+  const pick = (p) => () => {
+    prompts.forEach((q) => (q.on = q === p));
+    save();
+  };
+  const radio = (checked, p) => el('input', { type: 'radio', name: 'prompt', checked, onchange: pick(p) });
+  $('#prompts').replaceChildren(
+    el('li', {}, el('label', {}, radio(!prompts.some((p) => p.on)), 'Off')),
+    ...prompts.map((p, i) => {
+      const name = el('button', { textContent: p.name, onclick: () => renderPrompts(open === i ? -1 : i) });
+      const remove = el('button', { className: 'meta', textContent: '×', title: 'Delete', onclick: () => {
+        prompts.splice(i, 1);
+        save();
+        renderPrompts();
+      } });
+      const edit = open === i && el('div', { className: 'edit' },
+        el('input', { value: p.name, oninput: (e) => save((name.textContent = p.name = e.target.value)) }),
+        el('textarea', { rows: 4, value: p.text, oninput: (e) => save((p.text = e.target.value)) }));
+      return el('li', {}, el('div', { className: 'row' }, radio(!!p.on, p), name, remove), ...(edit ? [edit] : []));
+    }),
+  );
+}
+
+$('#new').onclick = () => {
+  prompts.push({ name: 'New prompt', text: '' });
+  save();
+  renderPrompts(prompts.length - 1);
 };
-$('#custom').oninput = () => chrome.storage.local.set({ custom: $('#custom').value });
+chrome.storage.local.get('prompts').then((data) => {
+  prompts = data.prompts ?? SEED;
+  renderPrompts();
+});
 load();

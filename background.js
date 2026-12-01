@@ -7,13 +7,6 @@ const ERR = {
   limit: 'You have 100 notebooks. Free up space first.',
 };
 
-const PROMPTS = {
-  Summary: 'Summarize this video: the main idea in one sentence, then the 5 most important points.',
-  Study: 'Teach me the content of this video. Explain the core concepts simply, with one concrete example each, then ask me 3 questions to check my understanding, one at a time.',
-  'Worth watching?': 'Is this video worth watching in full? Tell me what it covers, what is new versus common knowledge, and which parts are worth watching.',
-  Takeaways: 'List the practical takeaways from this video as concrete actions I can apply.',
-};
-
 async function tokens() {
   const html = await fetch(`${BASE}/`, { credentials: 'include' }).then((r) => r.text(), () => '');
   const get = (key) => html.match(new RegExp(`"${key}":"([^"]+)"`))?.[1];
@@ -73,8 +66,8 @@ const handlers = {
       await rpc(t, 'WWINqb', [[id], [2]]).catch(() => {});
       throw e;
     }
-    const { after = 'Summary', custom = '', pending = {} } = await chrome.storage.local.get(['after', 'custom', 'pending']);
-    const prompt = after === 'Custom' ? custom.trim() : PROMPTS[after];
+    const { prompts = [], pending = {} } = await chrome.storage.local.get(['prompts', 'pending']);
+    const prompt = prompts.find((p) => p.on)?.text.trim();
     if (prompt) await chrome.storage.local.set({ pending: { ...pending, [id]: prompt } });
     chrome.tabs.create({ url: `${BASE}/notebook/${id}` });
   },
