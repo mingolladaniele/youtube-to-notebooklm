@@ -18,6 +18,8 @@
   .all { display: flex; gap: 8px; padding: 4px; color: var(--muted); cursor: pointer; }
   #delete { margin-top: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 16px; background: none; color: var(--danger); font: inherit; cursor: pointer; }
   #delete:disabled { color: var(--muted); cursor: default; }
+  select, textarea { box-sizing: border-box; width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: inherit; font: inherit; }
+  textarea { margin-top: 6px; resize: vertical; }
   #status { padding: 8px 14px; color: var(--muted); }
   #status:empty, [hidden] { display: none; }
 </style>
@@ -31,5 +33,12 @@
   <label class="all"><input type="checkbox" id="all">Select all</label>
   <ul></ul>
   <button id="delete" disabled>Delete selected</button>
+</section>
+<section>
+  <h2>After import, ask</h2>
+  <select id="prompt">
+    <option>Off</option><option>Summary</option><option>Study</option><option>Worth watching?</option><option>Takeaways</option><option>Custom</option>
+  </select>
+  <textarea id="custom" rows="3" placeholder="Your prompt" hidden></textarea>
 </section>
 <script src="panel.js"></script>

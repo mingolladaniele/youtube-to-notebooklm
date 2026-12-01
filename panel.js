@@ -108,4 +108,14 @@ async function load() {
   }
 }
 
+chrome.storage.local.get(['after', 'custom']).then(({ after = 'Summary', custom = '' }) => {
+  $('#prompt').value = after;
+  $('#custom').value = custom;
+  $('#custom').hidden = after !== 'Custom';
+});
+$('#prompt').onchange = () => {
+  chrome.storage.local.set({ after: $('#prompt').value });
+  $('#custom').hidden = $('#prompt').value !== 'Custom';
+};
+$('#custom').oninput = () => chrome.storage.local.set({ custom: $('#custom').value });
 load();
