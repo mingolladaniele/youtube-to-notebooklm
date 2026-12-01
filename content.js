@@ -15,7 +15,7 @@ async function send(button) {
   show(button, 'Sending…');
   const res = await chrome.runtime.sendMessage({ type: 'send', url: `https://www.youtube.com/watch?v=${v}`, title });
   button.disabled = false;
-  show(button, res.error ?? 'Done', res.error ? 8000 : 3000);
+  show(button, res.error ?? (res.data === 'existing' ? 'Opened existing' : 'Done'), res.error ? 8000 : 3000);
 }
 
 function inject() {

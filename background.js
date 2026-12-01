@@ -35,6 +35,7 @@ async function notebooks(t) {
     id: n[2],
     title: n[0]?.trim() || 'Untitled notebook',
     sources: n[1]?.length ?? 0,
+    videos: (n[1] ?? []).map((source) => source[2]?.[5]?.[1]),
     created: n[5]?.[8]?.[0] ?? 0,
     updated: n[5]?.[5]?.[0] ?? 0,
   }));
@@ -50,8 +51,15 @@ async function addSource(t, id, url) {
 const handlers = {
   async send({ url, title }) {
     const t = await tokens();
+    const list = await notebooks(t);
+    const found = list.find((n) => n.videos.includes(new URL(url).searchParams.get('v')));
+    if (found) {
+      chrome.tabs.create({ url: `${BASE}/notebook/${found.id}` });
+      return 'existing';
+    }
+    if (list.length >= 100) throw new Error(ERR.limit);
     const id = (await rpc(t, 'CCqFvf', [title]))?.[2];
-    if (!id) throw new Error((await notebooks(t)).length >= 100 ? ERR.limit : ERR.api);
+    if (!id) throw new Error(ERR.api);
     try {
       await addSource(t, id, url);
     } catch (e) {
