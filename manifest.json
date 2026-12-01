@@ -7,5 +7,8 @@
   "host_permissions": ["https://www.youtube.com/*", "https://notebook.google.com/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "NotebookLM", "default_popup": "panel.html" },
-  "content_scripts": [{ "matches": ["https://www.youtube.com/*"], "js": ["content.js"] }]
+  "content_scripts": [
+    { "matches": ["https://www.youtube.com/*"], "js": ["content.js"] },
+    { "matches": ["https://notebook.google.com/notebook/*", "https://notebooklm.google.com/notebook/*"], "js": ["notebook.js"] }
+  ]
 }

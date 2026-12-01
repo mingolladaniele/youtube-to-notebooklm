@@ -20,6 +20,7 @@ async function videoUrl() {
   return v && `https://www.youtube.com/watch?v=${v}`;
 }
 
+let video;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function renderAdd(notebooks, recent, url) {
@@ -41,7 +42,6 @@ function renderAdd(notebooks, recent, url) {
     };
     return el('li', {}, button);
   }));
-  $('#add').hidden = false;
 }
 
 function renderFree(notebooks) {
@@ -94,18 +94,79 @@ function renderFree(notebooks) {
     }
   };
   update();
-  $('#free').hidden = false;
 }
 
 async function load() {
   try {
-    const [{ notebooks, recent }, url] = await Promise.all([call({ type: 'list' }), videoUrl()]);
+    const { notebooks, recent } = await call({ type: 'list' });
     status('');
-    if (url) renderAdd(notebooks, recent, url);
+    if (video) renderAdd(notebooks, recent, video);
     renderFree(notebooks);
   } catch (e) {
     status(e.message);
   }
 }
 
-load();
+function show(tab) {
+  if (tab === 'add' && !video) tab = 'free';
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('section').forEach((s) => (s.hidden = s.id !== tab));
+}
+
+const SEED = [
+  { name: 'Summary', text: 'Summarize this video: the main idea in one sentence, then the 5 most important points.' },
+  { name: 'Study', text: 'Teach me the content of this video. Explain the core concepts simply, with one concrete example each, then ask me 3 questions to check my understanding, one at a time.' },
+  { name: 'Worth watching?', text: 'Is this video worth watching in full? Tell me what it covers, what is new versus common knowledge, and which parts are worth watching.' },
+  { name: 'Takeaways', text: 'List the practical takeaways from this video as concrete actions I can apply.' },
+];
+let prompts = [];
+const save = () => {
+  $('#active').textContent = `After import: ${prompts.find((p) => p.on)?.name || 'Off'}`;
+  chrome.storage.local.set({ prompts });
+};
+
+function renderPrompts(open) {
+  const pick = (p) => () => {
+    prompts.forEach((q) => (q.on = q === p));
+    save();
+  };
+  const radio = (checked, p) => el('input', { type: 'radio', name: 'prompt', checked, onchange: pick(p) });
+  $('#prompts').replaceChildren(
+    el('li', {}, el('label', {}, radio(!prompts.some((p) => p.on)), 'Off')),
+    ...prompts.map((p, i) => {
+      const name = el('button', { textContent: p.name, onclick: () => renderPrompts(open === i ? -1 : i) });
+      const remove = el('button', { className: 'meta', textContent: '×', title: 'Delete', onclick: () => {
+        prompts.splice(i, 1);
+        save();
+        renderPrompts();
+      } });
+      const edit = open === i && el('div', { className: 'edit' },
+        el('input', { value: p.name, oninput: (e) => save((name.textContent = p.name = e.target.value)) }),
+        el('textarea', { rows: 4, value: p.text, oninput: (e) => save((p.text = e.target.value)) }));
+      return el('li', {}, el('div', { className: 'row' }, radio(!!p.on, p), name, remove), ...(edit ? [edit] : []));
+    }),
+  );
+}
+
+$('#new').onclick = () => {
+  prompts.push({ name: 'New prompt', text: '' });
+  save();
+  renderPrompts(prompts.length - 1);
+};
+chrome.storage.local.get('prompts').then((data) => {
+  prompts = data.prompts ?? SEED;
+  save();
+  renderPrompts();
+});
+document.querySelector('nav').onclick = ({ target: { dataset: { tab } } }) => {
+  if (!tab) return;
+  chrome.storage.local.set({ tab });
+  show(tab);
+};
+$('#active').onclick = () => show('prompt');
+Promise.all([videoUrl(), chrome.storage.local.get('tab')]).then(([url, { tab = 'add' }]) => {
+  video = url;
+  $('[data-tab=add]').hidden = !url;
+  show(tab);
+  load();
+});

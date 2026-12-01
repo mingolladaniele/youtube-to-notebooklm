@@ -59,13 +59,16 @@ const handlers = {
     }
     if (list.length >= 100) throw new Error(ERR.limit);
     const id = (await rpc(t, 'CCqFvf', [title]))?.[2];
-    if (!id) throw new Error(ERR.api);
+    if (!id || list.some((n) => n.id === id)) throw new Error(ERR.api);
     try {
       await addSource(t, id, url);
     } catch (e) {
       await rpc(t, 'WWINqb', [[id], [2]]).catch(() => {});
       throw e;
     }
+    const { prompts = [], pending = {} } = await chrome.storage.local.get(['prompts', 'pending']);
+    const prompt = prompts.find((p) => p.on)?.text.trim();
+    if (prompt) await chrome.storage.local.set({ pending: { ...pending, [id]: prompt } });
     chrome.tabs.create({ url: `${BASE}/notebook/${id}` });
   },
   async add({ id, url }) {

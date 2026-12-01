@@ -2,10 +2,11 @@
 
 ![YouTube to NotebookLM](assets/hero.png)
 
-A Chrome extension that does two things:
+A Chrome extension that does three things:
 
 1. One click sends a YouTube video to NotebookLM.
 2. Frees up notebook space fast.
+3. Optionally runs a prompt of your choice right after import (summary, study, takeaways...).
 
 ## Install
 
@@ -18,9 +19,10 @@ Sign in to [notebook.google.com](https://notebook.google.com) in the same Chrome
 ## Use
 
 - Click the notebook button next to Share under a YouTube video: a new notebook is created with the video as its source and opens in a new tab. If a notebook already has that video, it opens that one instead.
-- Right-click the button, or click the toolbar icon, to open the panel:
-  - Add to existing notebook: one click adds the video to a notebook. Recently used notebooks come first.
+- Right-click the button, or click the toolbar icon, to open the panel. It has three tabs:
+  - Add: one click adds the video to an existing notebook. Recently used notebooks come first.
   - Free up space: notebooks sorted oldest first. Tick them (Select all, or Shift-click for a range) and delete them with one confirmation.
+  - Prompt: the selected prompt is sent automatically in the chat of every new notebook. Add, rename, edit or delete prompts; Off (default) sends nothing.
 
 ## Privacy
 
