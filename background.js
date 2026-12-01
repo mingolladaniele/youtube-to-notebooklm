@@ -59,7 +59,7 @@ const handlers = {
     }
     if (list.length >= 100) throw new Error(ERR.limit);
     const id = (await rpc(t, 'CCqFvf', [title]))?.[2];
-    if (!id) throw new Error(ERR.api);
+    if (!id || list.some((n) => n.id === id)) throw new Error(ERR.api);
     try {
       await addSource(t, id, url);
     } catch (e) {
