@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NotebookLM</title>
+<style>
+  :root { color-scheme: light dark; --fg: #0f0f0f; --muted: #606060; --line: #e5e5e5; --bg: #fff; --hover: #f2f2f2; --danger: #c5221f; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #f1f1f1; --muted: #aaa; --line: #3f3f3f; --bg: #212121; --hover: #303030; --danger: #f28b82; } }
+  body { margin: 0; width: 340px; font: 13px/1.4 Roboto, Arial, sans-serif; color: var(--fg); background: var(--bg); }
+  section { padding: 12px 14px; border-top: 1px solid var(--line); }
+  section:first-of-type { border-top: 0; }
+  h2 { display: flex; margin: 0 0 6px; font-size: 13px; font-weight: 500; }
+  ul { margin: 0; padding: 0; list-style: none; max-height: 200px; overflow-y: auto; }
+  li > * { display: flex; gap: 8px; align-items: center; box-sizing: border-box; width: 100%; padding: 6px 4px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  li > *:hover { background: var(--hover); }
+  li > :disabled { cursor: default; opacity: .5; }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { margin-left: auto; color: var(--muted); white-space: nowrap; }
+  #delete { margin-top: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 16px; background: none; color: var(--danger); font: inherit; cursor: pointer; }
+  #delete:disabled { color: var(--muted); cursor: default; }
+  #status { padding: 8px 14px; color: var(--muted); }
+  #status:empty, [hidden] { display: none; }
+</style>
+<div id="status">Loading…</div>
+<section id="add" hidden>
+  <h2>Add to existing notebook</h2>
+  <ul></ul>
+</section>
+<section id="free" hidden>
+  <h2>Free up space<span class="meta" id="count"></span></h2>
+  <ul></ul>
+  <button id="delete" disabled>Delete selected</button>
+</section>
+<script src="panel.js"></script>

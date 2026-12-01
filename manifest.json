@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube to NotebookLM",
+  "version": "1.0.0",
+  "description": "Send a YouTube video to NotebookLM in one click.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.youtube.com/*", "https://notebook.google.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "NotebookLM", "default_popup": "panel.html" },
+  "content_scripts": [{ "matches": ["https://www.youtube.com/*"], "js": ["content.js"] }]
+}

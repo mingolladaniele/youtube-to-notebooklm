@@ -1,0 +1,86 @@
+const BASE = 'https://notebook.google.com';
+const ERR = {
+  auth: 'Sign in to notebook.google.com first.',
+  api: 'Google changed the NotebookLM API. This extension needs an update.',
+  video: 'NotebookLM rejected this video: no captions, private, or uploaded less than 72h ago.',
+  full: 'This notebook is full (50 sources).',
+  limit: 'You have 100 notebooks. Free up space first.',
+};
+
+async function tokens() {
+  const html = await fetch(`${BASE}/`, { credentials: 'include' }).then((r) => r.text(), () => '');
+  const get = (key) => html.match(new RegExp(`"${key}":"([^"]+)"`))?.[1];
+  const bl = get('cfb2h');
+  const at = get('SNlM0e');
+  if (!bl || !at) throw new Error(ERR.auth);
+  return { bl, at };
+}
+
+async function rpc({ bl, at }, id, args, path = '/') {
+  const query = new URLSearchParams({ rpcids: id, 'source-path': path, bl, _reqid: String(1e5 + Math.floor(Math.random() * 9e5)), rt: 'c' });
+  const body = new URLSearchParams({ 'f.req': JSON.stringify([[[id, JSON.stringify(args), null, 'generic']]]), at });
+  const res = await fetch(`${BASE}/_/LabsTailwindUi/data/batchexecute?${query}`, { method: 'POST', credentials: 'include', body });
+  if (!res.ok) throw new Error(ERR.api);
+  for (const line of (await res.text()).split('\n')) {
+    if (!line.startsWith('[')) continue;
+    const hit = JSON.parse(line).find((e) => e[0] === 'wrb.fr' && e[1] === id);
+    if (hit) return hit[2] && JSON.parse(hit[2]);
+  }
+  throw new Error(ERR.api);
+}
+
+async function notebooks(t) {
+  const data = await rpc(t, 'wXbhsf', [null, 1, null, [2]]);
+  return (data?.[0] ?? []).map((n) => ({
+    id: n[2],
+    title: n[0]?.trim() || 'Untitled notebook',
+    sources: n[1]?.length ?? 0,
+    created: n[5]?.[8]?.[0] ?? 0,
+    updated: n[5]?.[5]?.[0] ?? 0,
+  }));
+}
+
+async function addSource(t, id, url) {
+  const added = await rpc(t, 'izAoDd', [[[null, null, null, null, null, null, null, [url]]], id], `/notebook/${id}`);
+  if (!added) throw new Error(ERR.video);
+  const { recent = [] } = await chrome.storage.local.get('recent');
+  await chrome.storage.local.set({ recent: [id, ...recent.filter((r) => r !== id)].slice(0, 50) });
+}
+
+const handlers = {
+  async send({ url, title }) {
+    const t = await tokens();
+    const id = (await rpc(t, 'CCqFvf', [title]))?.[2];
+    if (!id) throw new Error((await notebooks(t)).length >= 100 ? ERR.limit : ERR.api);
+    try {
+      await addSource(t, id, url);
+    } catch (e) {
+      await rpc(t, 'WWINqb', [[id], [2]]).catch(() => {});
+      throw e;
+    }
+    chrome.tabs.create({ url: `${BASE}/notebook/${id}` });
+  },
+  async add({ id, url }) {
+    const t = await tokens();
+    const nb = (await notebooks(t)).find((n) => n.id === id);
+    if (nb?.sources >= 50) throw new Error(ERR.full);
+    await addSource(t, id, url);
+  },
+  async list() {
+    const { recent = [] } = await chrome.storage.local.get('recent');
+    return { notebooks: await notebooks(await tokens()), recent };
+  },
+  async remove({ ids }) {
+    const t = await tokens();
+    for (const id of ids) await rpc(t, 'WWINqb', [[id], [2]]);
+  },
+  panel: () => chrome.action.openPopup(),
+};
+
+chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+  handlers[msg.type](msg).then(
+    (data) => reply({ data }),
+    (e) => reply({ error: Object.values(ERR).includes(e.message) ? e.message : ERR.api }),
+  );
+  return true;
+});
